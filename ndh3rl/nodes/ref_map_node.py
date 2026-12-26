@@ -52,15 +52,60 @@ def collect_previews(media, mods, refpacks, vae=None, audio_vae=None):
     return images, audio
 
 
+# Adapted from Adudeguyman, Fantastic 1d6378c, MIT.
+from ..refmod.library import refmod_label, KIND_LABEL
+from ..refmod.encode_items import reference_lines
+
+def refmod_metadata_lines(references, active):
+    """Describe the active RefMods with precisely the Text Encode's label numbering.
+
+    Count Media Loader entries first, using reference_lines itself.  No
+    metadata is invented for media (it has no saved RefMod fields).
+    """
+    import re
+
+    counters = {"image": 0, "video": 0, "audio": 0}
+    by_label = {"Picture": "image", "Video": "video", "Audio": "audio"}
+    for line in reference_lines(references, []):
+        match = re.match(r"^<(Picture|Video|Audio) (\d+)>", line)
+        if match:
+            kind = by_label[match.group(1)]
+            counters[kind] = int(match.group(2))
+
+    fields = (
+        ("Concept type", "concept_type"),
+        ("Description", "description"),
+        ("Subject name", "subject_name"),
+        ("Appearance", "appearance"),
+        ("Voice description", "voice_description"),
+        ("Retained attributes", "retained_attributes"),
+    )
+    groups = []
+    for mod, _strength in active:
+        kind = mod.kind
+        if kind not in counters:
+            raise ValueError(f"Unsupported RefMod kind: {kind!r}")
+        counters[kind] += 1
+        label = f"<{KIND_LABEL[kind]} {counters[kind]}>"
+        name = refmod_label(mod)
+        lines = [f"{label} = {name}"]
+        for title, attr in fields:
+            value = getattr(mod, attr, None)
+            if value is not None and str(value).strip():
+                lines.append(f"{title}: {str(value).strip()}")
+        groups.append("\n".join(lines))
+    return "\n\n".join(groups) or "No active RefMods."
+
+
 class NDH3ReferenceMap:
     CATEGORY = CATEGORY
     OUTPUT_NODE = True
     DESCRIPTION = ("Show which <Picture n> / <Video n> / <Audio n> each reference gets, with RefPack roles and the "
                    "compiled prompt preview. Loads no model: queue only this node to inspect. 'llm_context' "
                    "describes the references for a language model writing the prompt.")
-    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING", "IMAGE", "AUDIO", REFS_TYPE)
-    RETURN_NAMES = ("reference_map", "reference_json", "llm_context", "compiled_prompt", "images", "audio", "refs")
-    OUTPUT_IS_LIST = (False, False, False, False, True, True, False)
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING", "IMAGE", "AUDIO", REFS_TYPE, "STRING")
+    RETURN_NAMES = ("reference_map", "reference_json", "llm_context", "compiled_prompt", "images", "audio", "refs", "refmod_metadata")
+    OUTPUT_IS_LIST = (False, False, False, False, True, True, False, False)
     FUNCTION = "inspect"
 
     @classmethod
@@ -98,8 +143,9 @@ class NDH3ReferenceMap:
         context = llm_context(index, llm_style)
         images, audio = collect_previews(media, mods, refpacks, vae, audio_vae) if previews else ([], [])
         bundle = make_refs(media, mods, refpacks, task, prompt or None)
+        active = [(m, s) for m, s in check_bundle(mods, "ND H3") if s > 0] if mods else []
         return {"ui": {"text": [text]},
-                "result": (text, data, context, compiled, images, audio, bundle)}
+                "result": (text, data, context, compiled, images, audio, bundle, refmod_metadata_lines(media, active))}
 
 
 NODE_CLASS_MAPPINGS = {"NDH3ReferenceMap": NDH3ReferenceMap}

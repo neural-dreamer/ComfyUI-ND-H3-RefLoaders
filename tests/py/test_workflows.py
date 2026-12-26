@@ -8,7 +8,7 @@ import os
 
 from conftest import ROOT, need_comfy
 
-CORE = {"UNETLoader", "CLIPLoader", "VAELoader", "KSampler", "VAEDecode", "VAEDecodeAudio", "CreateVideo",
+CORE = {"CLIPTextEncode", "UNETLoader", "CLIPLoader", "VAELoader", "KSampler", "VAEDecode", "VAEDecodeAudio", "CreateVideo",
         "SaveVideo", "SaveImage", "PreviewImage", "PreviewAny", "MarkdownNote"}
 PRIMS = {"INT", "FLOAT", "STRING", "BOOLEAN", "ND_H3_MENTION_TEXT"}
 

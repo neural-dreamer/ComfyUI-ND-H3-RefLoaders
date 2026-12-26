@@ -16,7 +16,7 @@ VIDEOS = 3
 VIDEO_AUDIOS = 3
 AUDIOS = 3
 BLOCKS = ("pictures", "video", "audio")
-# Fantastic's masked-edit fields: masks are out of scope here, dropped silently.
+# Only activate edits explicitly saved in the ND mask format.
 MASK_KEYS = ("edit", "mask", "mask_grow", "mask_feather", "mask_invert", "mask_crop", "mask_context",
              "mask_ref_strength", "mask_hide", "mask_blur", "keep_audio", "subject")
 
@@ -26,6 +26,8 @@ class StateError(ValueError):
 
 
 def clean_item(item):
+    if item.get("kind") == "video" and item.get("nd_edit_version") == 1:
+        return dict(item)
     out = {k: v for k, v in item.items() if k not in MASK_KEYS and not str(k).startswith("mask_")}
     return out
 

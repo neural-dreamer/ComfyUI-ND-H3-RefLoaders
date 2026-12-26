@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- Paint video masks in Media Loader with brushes and shapes, or track a subject with an optional SAM 3.1 checkpoint. Combine Add and Cut layers and disable editing without losing them.
+- Send the source and mask to Reference Encode through the media connection or Collector. Use Edit Composite after decoding to restore pixels outside the edit.
+- Added Media Join, Object Mask (SAM 3.1), Video Edit Latent, Edit Composite, Before Pins, After Pins and Reference Only.
+- Reference Map now returns `refmod_metadata` after `refs`. Existing socket positions are unchanged.
+- Replace Preview now refreshes RefMod and RefPack thumbnails in the library and on the graph without restarting ComfyUI.
+
+Keep the original media and `input/nd_h3rl/masks` when moving a workflow. Manual masking needs no SAM checkpoint.
+
 ## 1.0.1
 
 - Restored reference highlighting, `@` completion and hover previews when ComfyUI recreates the Reference Prompt input or when returning from ND UI to the graph.

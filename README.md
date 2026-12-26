@@ -5,7 +5,7 @@ for every reference, a single encoder, a Reference Map for language models and a
 Works on its own: Fantastic Prompt Builder, RefMods or RefPacks do not need to be installed (their files and
 link types are compatible both ways).
 
-**Version 1.0.1** · MIT · ComfyUI 0.46 or newer
+**Version 1.1.0** · MIT · ComfyUI 0.46 or newer
 
 *Русская версия: [README_RU.md](README_RU.md).*
 
@@ -15,15 +15,36 @@ link types are compatible both ways).
 |---|---|
 | **ND H3 Media Loader** | Pictures, clips and audio by drag-and-drop, paste or file picker; clip editor (trim, crop, rotate, mirror, resize, sound, frame grab). Blocks Pictures / Video / Audio can be hidden (header shows «hidden: N»); split ratios adjustable in Settings. |
 | **ND H3 Media Splitter** | The loader's media as separate IMAGE / AUDIO outputs. |
+| **ND H3 Media Join** | Combine separate media inputs. Keep the original media connection for edits, as split and joined tensors do not carry mask layers. |
+| **ND H3 Object Mask (SAM 3.1)** | Track an object for the mask editor. |
+| **ND H3 Video Edit Latent** | Prepare a source latent and noise mask for a custom sampling graph. |
+| **ND H3 Edit Composite** | Restore source pixels outside the edit after decoding. |
+| **ND H3 Before Pins** / **ND H3 After Pins** | Pass the edit mask around a pin processor. |
+| **ND H3 Reference Only** | Keep references for a second branch without applying the video edit again. |
 | **ND H3 RefMod Stack** | RefMods with per-channel weight (2.7 = two full copies + one at 0.7), on/off, drag, presets, chaining; library with Create / Edit (Image fit Pad + #FFFFFF by default). |
 | **ND H3 RefPack Stack** | RefPacks and scenes with role (filtered by pack kind), role id (auto or fixed), weight 0.05–10, on/off, presets, chaining, "Save as scene"; library with Create / Edit (drop or paste media, crop/trim, Image fit Keep by default, a preview image on save) and pack metadata: a reference type the stack picks as the role, subject name, appearance, retained attributes, voice, description. |
 | **ND H3 Reference Collector** | Media + RefMods + RefPacks in one `refs` link, numbered once. |
 | **ND H3 Reference Prompt** | Prompt with @-mentions: type `@` for a list with previews; missing references turn red and are sent as plain names. Works inside subgraphs. One output, `prompt_pack` (the refs plus the resolved prompt), which wires straight into Reference Encode or Reference Map. |
 | **ND H3 Prompt Pack Unpack** | Splits a `prompt_pack` into `prompt`, `refs` and `reference_map`. Old workflows with the three-output Reference Prompt get one automatically. |
-| **ND H3 Reference Map** | Every tag and what it refers to, the compiled prompt and `llm_context` (with `llm_style` detailed: the RefMods' and RefPacks' saved metadata), without loading a model; live preview with Copy. |
+| **ND H3 Reference Map** | Every tag and what it refers to, the compiled prompt and `llm_context` (with `llm_style` detailed: the RefMods' and RefPacks' saved metadata), without loading a model. The map updates as references change. Use Copy to copy the text. |
 | **ND H3 Reference Encode** | One encoder for H3 Ref2VA and H3 Image: media, then RefMods, then RefPacks; RefPack roles compiled (`<Character 1>` → `<Subject 1>`). |
 | **ND H3 Duration** | Seconds → H3 frame count (17n+5 at 24 fps). |
 | Create / Edit RefMod, Create / Edit RefPack, Save / Load RefPack Scene, Inspect RefMod | Helpers used by the library windows; usable directly too. |
+
+**Reference Map** appends `refmod_metadata` after `refs`, preserving existing output positions. **Replace Preview** updates the thumbnail in the library and on the RefMod or RefPack node immediately.
+
+## Masked video editing
+
+Right-click a video in Media Loader and choose **Mask for editing**. Draw a brush or shape layer, or click the subject, enter a description and run **Run Auto** with a SAM 3.1 checkpoint in `models/checkpoints`.
+Manual layers work without SAM. Refine the selection with Add and Cut, then choose **Use this mask**. One clip is active at a time. **Disable editing** preserves its layers.
+
+Connect media to the media input of ND H3 Reference Encode directly or via Collector and refs.
+Select Video and connect the video VAE. Holding audio needs the audio VAE.
+The sampling latent contains the source and noise mask. White areas are regenerated.
+After decoding, connect ND H3 Edit Composite before any frame trimming. Feed the original media into references.
+H3 uses 17k + 5 frames at 24 fps. Incomplete trailing frames are dropped.
+Keep source files and `input/nd_h3rl/masks` with the workflow. The JSON contains file references.
+In match mode, the extra reference clip is limited to the sampling resolution.
 
 ## Inputs and outputs
 
@@ -73,23 +94,19 @@ prompt written by an LLM from `llm_context` (short system prompt: [docs/llm_inst
 
 ## Install
 
-**1.0.1.** ComfyUI 0.46 or newer (native MiniMax H3) and Python 3.10+.
+**1.1.0.** ComfyUI 0.46 or newer (native MiniMax H3) and Python 3.10+.
+
+**ComfyUI Manager** — Search for `comfyui-nd-h3-refloaders` in ComfyUI Manager and install **ND H3 RefLoaders**. If the version you need is unavailable, use Git.
+
+**Git** — From the directory containing `ComfyUI`, run these commands with the Python environment used by ComfyUI.
 
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/neural-dreamer/ComfyUI-ND-H3-RefLoaders.git
+python -m pip install -r ComfyUI-ND-H3-RefLoaders/requirements.txt
 ```
 
-Install the two Python packages into the same environment ComfyUI uses (`av` is only needed for video and audio):
-
-```bash
-pip install -r ComfyUI-ND-H3-RefLoaders/requirements.txt
-```
-
-Restart ComfyUI. The nodes are under **ND/H3 RefLoaders**.
-
-If the GitHub account is not `neural-dreamer`, use that account's clone URL. The two links in `pyproject.toml`
-should match it.
+After either method, restart ComfyUI and refresh the browser. Find the nodes under **ND/H3 RefLoaders**.
 
 Media, RefMods and RefPacks are stored in `models/refmods`, `models/refpacks` and `input/nd_h3rl/`.
 

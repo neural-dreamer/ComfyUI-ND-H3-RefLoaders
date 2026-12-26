@@ -3,7 +3,7 @@
 # Portions adapted from Fantastic MiniMax H3 Prompt Builder (MIT, Copyright (c) 2026 Adudeguyman),
 # neural-dreamer fork commit 1d6378c, refmod_nodes.py: media_refs, encoder_view, stack_picks,
 # person_name, label_caption, build_entries, refmod_metadata_lines and the body of the Text Encode
-# (now refmod_items). Changes: no masked-edit clip (masks are out of scope); the nodes themselves are
+# (now refmod_items). Changes: video edits are handled separately. The original nodes are
 # replaced by the unified ND H3 Reference Encode.
 """RefMod consumers: put a bundle into H3 conditioning.
 
@@ -98,11 +98,27 @@ def media_refs(references, vae, audio_vae, ref_image_size, width, height, length
         spec = specs[n - 1] if n - 1 < len(specs) else None
         source_shape = list(frames.shape)
         vh, vw = frames.shape[1], frames.shape[2]
-        box = None
+        from ..media.video_edit import shape, spec_mask, hide_area, usable_frames
+        edit = references.get("edit")
+        # With crop to mask the edit samples only a box around the mask, so
+        # the cited clip is that same box.
+        box, obj = None, None
+        hide = edit.get("hide", "off") if spec and spec.get("edit") and edit else "off"
+        if spec and spec.get("edit") and edit and (edit.get("context") or hide != "off"):
+            used = usable_frames(frames.shape[0])
+            obj, box = shape(spec_mask(edit, used), used, vw, vh, int(edit.get("grow", 16)),
+                             bool(edit.get("invert")), float(edit.get("context") or 0))
+            if box:
+                x, y, vw, vh = box
+                frames = frames[:, y:y + vh, x:x + vw]
         cw, ch = adapt_canvas(vw, vh)
         if vw * vh < cw * ch:
             cw = max(CANVAS_MULTIPLE, round(vw / CANVAS_MULTIPLE) * CANVAS_MULTIPLE)
             ch = max(CANVAS_MULTIPLE, round(vh / CANVAS_MULTIPLE) * CANVAS_MULTIPLE)
+        if spec and spec.get("edit") and edit and ref_image_size == "match":
+            # Limit the extra cited clip. The source for the latent and composite stays intact.
+            from ..media.video_edit import budget_size
+            cw, ch, _ = budget_size(vw, vh, width, height)
         frames = _resize(frames, cw, ch, "disabled")
         if frames.shape[0] > frame_count:
             frames = frames[:frame_count]
@@ -112,6 +128,10 @@ def media_refs(references, vae, audio_vae, ref_image_size, width, height, length
         while k % 17 != 5:
             k -= 1
         frames = frames[:k]
+        if hide != "off":
+            # what's being replaced, hidden from the encoder and the DiT alike
+            frames = hide_area(frames, obj, box, source_shape[2], source_shape[1], bool(edit.get("invert")), hide,
+                               float(edit.get("blur") or 24.0))
         if soundtrack is not None:
             items.append({"type": "audio"})
         sample_idx = list(range(0, frames.shape[0], FPS // 2))
@@ -124,7 +144,7 @@ def media_refs(references, vae, audio_vae, ref_image_size, width, height, length
         # changes far more often than the clip does.
         with_audio = soundtrack is not None and audio_vae is not None
         path = None
-        if spec and spec.get("file"):
+        if spec and spec.get("file") and hide == "off":
             try:
                 path = latent_cache.path_for("ref", {
                     "v": 1, "clip": latent_cache.file_stamp(spec["file"]), "trim": spec.get("trim"),
@@ -146,6 +166,9 @@ def media_refs(references, vae, audio_vae, ref_image_size, width, height, length
                 audio_latent, ref_audio_t = _encode_ref_audio(audio_vae, to_rate(soundtrack, vae_rate(audio_vae)))
             if path:
                 latent_cache.save(path, {"video": z, "audio": audio_latent})
+        if spec and spec.get("edit") and edit:
+            from ..common.soften import soften_latent
+            z = soften_latent(z, float(edit.get("ref_strength", 1.0)))
         blocks.append({"kind": "video_audio" if ref_audio_t else "video",
                        "latent_t": z.shape[2], "latent_h": ch // 16, "latent_w": cw // 16,
                        "ref_audio_t": ref_audio_t, "latent": z, "audio_latent": audio_latent})

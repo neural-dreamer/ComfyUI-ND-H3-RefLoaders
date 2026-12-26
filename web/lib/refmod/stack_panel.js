@@ -24,8 +24,8 @@ import { postApi, LOADER_NAME, computeTags, viewURL, openCropEditor, keepNameCha
          clampScale, SCALE_MIN, SCALE_MAX, TEXT_SCALE_MAX, parseMediaState,
          pastedFiles } from "../media/loader_panel.js";
 
-// ND H3: no SAM / Object Mask (plan: no masks). The Create tab's subject
-// masking needs them, so it is switched off; these keep the code inert.
+// Object Mask is available in Media Loader. RefMod Create keeps its own
+// subject masking controls disabled.
 const MASK_NODE = "", SAM_KEY = "ndh3rl.sam", SAM_LINK = "";
 async function samCheckpoints() { return []; }
 
@@ -280,8 +280,13 @@ export function setChildren(parent, ...kids) {
     .map((c) => c.nodeType ? c : document.createTextNode(String(c))));
 }
 
+// A cover can change without changing the weights or their mtime.
+const coverVersions = new Map();
+let coverRevision = 0;
 export function previewURL(name) {
-  return api.apiURL(`/nd_h3rl/refmods/preview?name=${encodeURIComponent(name)}`);
+  const revision = coverVersions.get(name);
+  const bust = revision ? "&cover=" + revision : "";
+  return api.apiURL(`/nd_h3rl/refmods/preview?name=${encodeURIComponent(name)}${bust}`);
 }
 
 function toast(msg, ms = 2200) {
@@ -2208,7 +2213,13 @@ export function openLibrary(panel, opts = {}) {
       try {
         const r = await postApi("/nd_h3rl/refmods/set_preview", { body: fd });
         const d = await r.json(); if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+        const stem = it.preview || it.name;
+        coverVersions.set(stem, Date.now() + "-" + (++coverRevision));
         say("Preview replaced."); await load(true);
+        for (const other of StackPanel.all) {
+          if (other !== panel && other.root.isConnected &&
+              other.state.picks.some(p => p.preview === stem || p.name === it.name)) other.render();
+        }
       } catch (err) { say(`Couldn't set the preview: ${err.message}`, true); }
     } });
     let confirmDel = false;

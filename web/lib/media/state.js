@@ -24,6 +24,7 @@ export function clampRatio(v, d) {
 /** A Fantastic item minus the masked-edit fields this pack has no use for. */
 export function dropMaskKeys(item) {
   if (!item || typeof item !== "object") return item;
+  if (item.kind === "video" && item.nd_edit_version === 1) return { ...item };
   const out = {};
   for (const [k, v] of Object.entries(item)) if (!MASK_FIELDS.includes(k) && !k.startsWith("mask_")) out[k] = v;
   return out;

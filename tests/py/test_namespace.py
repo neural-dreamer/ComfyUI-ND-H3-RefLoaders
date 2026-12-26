@@ -48,6 +48,9 @@ def test_keys_events_styles_extensions_are_ours():
                 continue
             assert key.startswith("ndh3rl."), f"{path}: localStorage key {key!r}"
         for ev in EVENTS.findall(text):
+            if ev == "nd-uimode" and os.path.basename(path) == "ext_ref_prompt.js":
+                assert 'window.addEventListener("nd-uimode", refresh)' in text
+                continue
             if ev in ("pointerdown", "pointerup") or (shared_ok and ev in ND_SHARED):
                 continue
             assert ev.startswith("ndh3rl-"), f"{path}: custom event {ev!r}"

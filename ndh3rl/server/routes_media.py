@@ -4,7 +4,7 @@
 # neural-dreamer fork commit 1d6378c, web_api.py: the Media Loader routes (upload, the RefMod
 # Create tab's upload sweep, extract_audio, bake, browse, mkdir, capabilities) and media presets.
 # Changes: /nd_h3rl/ prefix and header via auth.guard; storage under input/nd_h3rl and
-# <user>/nd_h3rl/media_presets; no prompt library, drafts, phrases, masks or edit files.
+# <user>/nd_h3rl/media_presets; no prompt library, drafts, phrases or file deletion. Supports mask composition.
 """HTTP routes backing the ND H3 Media Loader's drag-drop, file picker,
 clip editor and media presets."""
 
@@ -148,6 +148,8 @@ def _canonical_items(items):
         row = {"kind": it.get("kind"), "file": it.get("file"),
                "name": it.get("name") or it.get("file")}
         # Absent means on; only "enabled": false switches an item off.
+        if it.get("nd_edit_version") == 1:
+            row.update({k: v for k, v in it.items() if k.startswith("mask") or k in ("keep_audio", "edit")})
         row["enabled"] = it.get("enabled") is not False
         # nodes.py reads a missing audio_mode as "paired"; so must this.
         if it.get("kind") == "video":
@@ -404,6 +406,31 @@ def register(routes):
                 os.remove(path)
                 removed += 1
         return web.json_response({"removed": removed})
+
+    @routes.post(PREFIX + "/mask_compose")
+    @guard()
+    async def mask_compose(request):
+        """Draw the mask editor's layers into the clip's mask; returns it."""
+        from ..media import object_mask
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise ValueError("Expected a video and mask layers.")
+            layers = body.get("layers")
+            if not isinstance(layers, list) or not layers or len(layers) > 64:
+                return web.json_response({"error": "expected 1 to 64 layers"}, status=400)
+            masks = os.path.realpath(os.path.join(folder_paths.get_input_directory(), object_mask.SUBFOLDER))
+            for layer in layers:
+                if not isinstance(layer, dict):
+                    raise ValueError("Invalid mask layer.")
+                result = layer.get("result") if isinstance(layer, dict) else None
+                if result and os.path.dirname(os.path.realpath(media_io.resolve(str(result)))) != masks:
+                    return web.json_response({"error": "a layer names something that isn't a mask file"}, status=400)
+            info = await asyncio.to_thread(object_mask.compose_layers, str(body.get("clip") or ""), layers,
+                                           float(body.get("start") or 0), float(body.get("end") or 0))
+            return web.json_response({"mask": info})
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
 
     @routes.post(PREFIX + "/extract_audio")
     @guard()

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Neural Dreamer
 # Portions adapted from Fantastic MiniMax H3 Prompt Builder (MIT, Copyright (c) 2026 Adudeguyman),
 # neural-dreamer fork commit 1d6378c, nodes.py: MiniMaxH3MediaLoader.load(). Changes: no Prompt
-# Builder, Filename Prefix or masked edit; block visibility; per-tensor uids; ND H3 names.
+# Builder or Filename Prefix, with masked edit, block visibility; per-tensor uids; ND H3 names.
 """ND H3 Media Loader: pictures, clips and audio by drag-and-drop."""
 from .. import CATEGORY
 from . import media_io
@@ -40,14 +40,14 @@ def build_bundle(items, blocks):
             aud_t.append(media_io.extract_audio(i["file"], start=trim_of(i)[0], end=trim_of(i)[1]))
         else:
             aud_t.append(media_io.load_audio(i["file"], start=trim_of(i)[0], end=trim_of(i)[1]))
-    return {
+    bundle = {
         "pictures": pic_t,
         "videos": vid_t,
         "video_audios": vaud_t,
         "audios": aud_t,
         "items": items,
         "video_specs": [{k: i.get(k) for k in ("name", "file", "trim", "crop", "mirror", "resize", "audio_mode")}
-                        | {"edit": False} for i in videos],
+                        | {"edit": bool(i.get("edit"))} for i in videos],
         "source": "ndh3rl",
         "uids": {
             "pictures": [uid_of(i, f"p{n}") for n, i in enumerate(pictures, 1)],
@@ -63,6 +63,49 @@ def build_bundle(items, blocks):
         },
         "blocks": dict(blocks),
     }
+
+    edit = active_edit(videos)
+    if edit is not None:
+        bundle["edit"] = {k: edit.get(k) for k in ("name", "file", "trim", "crop", "mirror", "resize",
+                                               "mask", "has_audio")}
+        bundle["edit"]["grow"] = int(edit.get("mask_grow", 16))
+        bundle["edit"]["keep_audio"] = edit.get("keep_audio", True)
+        bundle["edit"]["feather"] = int(edit["mask_feather"]) if edit.get("mask_feather") is not None else 12
+        bundle["edit"]["invert"] = bool(edit.get("mask_invert"))
+        # crop to mask: how much surroundings to keep; 0 samples the whole frame
+        bundle["edit"]["context"] = (float(edit.get("mask_context") or 1.75)
+                                 if edit.get("mask_crop") and not edit.get("mask_invert") else 0.0)
+        bundle["edit"]["ref_strength"] = float(edit.get("mask_ref_strength") or 1.0)
+        bundle["edit"]["hide"] = edit.get("mask_hide") if edit.get("mask_hide") in ("blur", "invert", "blur_invert") else "off"
+        bundle["edit"]["blur"] = float(edit.get("mask_blur") or 24.0)
+
+        bundle["edit"]["uid"] = uid_of(edit, "video")
+        bundle["edit"]["name"] = edit.get("name") or edit["file"]
+    return bundle
+
+
+def active_edit(videos):
+    edits = [v for v in videos if v.get("edit")]
+    if len(edits) > 1:
+        raise StateError("Select one video to edit.")
+    if edits and not edits[0].get("mask"):
+        raise StateError("Save a mask before editing.")
+    if edits:
+        import os
+        from safetensors import safe_open
+        edit = edits[0]
+        try:
+            path = media_io.resolve(edit["mask"])
+            with safe_open(path, framework="pt") as fh:
+                meta = fh.metadata() or {}
+                if "mask" not in fh.keys() or meta.get("source") != os.path.basename(media_io.resolve(edit["file"])):
+                    raise StateError("The mask belongs to another clip. Open the editor and save it again.")
+        except StateError:
+            raise
+        except Exception as exc:
+            raise StateError("Cannot open the saved mask. Recreate it or disable editing.") from exc
+        return edit
+    return None
 
 
 class NDH3MediaLoader:
@@ -81,12 +124,18 @@ class NDH3MediaLoader:
 
     @classmethod
     def IS_CHANGED(cls, media_state=""):
+        items, blocks = parse_state(media_state)
+        edit = active_edit(partition(items, blocks)[1])
+        if edit:
+            from ..common.latent_cache import file_stamp
+            return str((media_state, file_stamp(edit["file"]), file_stamp(edit["mask"])))
         return media_state
 
     @classmethod
     def VALIDATE_INPUTS(cls, media_state=""):
         try:
             items, _blocks = parse_state(media_state)
+            active_edit(partition(items, _blocks)[1])
         except StateError as exc:
             return str(exc)
         return check_limits(items)

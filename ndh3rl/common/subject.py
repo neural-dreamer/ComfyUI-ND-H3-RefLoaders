@@ -4,7 +4,7 @@
 # neural-dreamer fork commit 1d6378c: object_mask.py (read_mask, turn, unturn, drop_subject_masks,
 # _stamp, load_mask, subject_mask) and video_edit.py (grow_mask, gaussian_blur, blur_outside).
 # Changes: only the tensor helpers the RefMod Create/Edit subject blur needs; no SAM, no mask
-# editor, no masked video regeneration (masks are out of scope for this pack).
+# editor, no masked video regeneration in this module.
 """Subject masks for the RefMod background blur: hand-painted brush strokes,
 or a mask file saved earlier. Pure tensor work - no segmentation model."""
 import math

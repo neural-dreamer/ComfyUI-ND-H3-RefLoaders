@@ -571,11 +571,14 @@ were mentioned were not in the attachments folder; the fixes follow the written 
 ## Version hold
 
 - **D13.1 Package version frozen at 1.0.0** until the user says to release. Do not bump
-  `pyproject.toml` or `ndh3rl.__version__` for interim fixes. Delivery archives are numbered
-  separately (`ComfyUI-ND-H3-RefLoaders-v1.zip`, then `v2`, …) and that number is not the package
-  version. D9.6 still holds: no Registry publish, no push, no GitHub repo without an explicit yes.
+  `pyproject.toml` or `ndh3rl.__version__` for interim fixes.
+  D9.6 still holds: no Registry publish, no push, no GitHub repo without an explicit yes.
   The 0.1.x notes above stay as the work log of what went into 1.0.0.
 - **D13.2 Hover card hit test.** The blue marks stay `pointer-events: none` (the field keeps the caret; the cursor is an I-beam until a mark is under the pointer, then it becomes a pointer). The card opens from a document `mousemove` when the pointer is inside a blue mark's box. `.ndm-hover` must not set `display: none` in the stylesheet: clearing the inline style falls back to that rule and the card stays invisible (the `@` list worked because `.ndm-pop` has no such rule). Showing the card sets `display: block`. Red marks open nothing. A click in a tag still opens the `@` list.
 - **D13.3 Production-brief prompts.** The two user system prompts live in `docs/prompts/`. Only the reference-reading sections were extended for RefPacks (role tags and how the encoder expands them, metadata fields, first copy vs weight). Camera, shot, dialogue and the brief templates are unchanged.
 
 
+
+## 1.1.0
+
+Video masking in Media Loader supersedes the original exclusion. RefMod subject editing remains separate. Unmarked legacy mask fields do not activate an edit. The editor persists nd_edit_version 1. Direct and collected media share the same edit payload.

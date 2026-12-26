@@ -120,7 +120,7 @@ class NDH3RefEncode:
         "RefMods, then RefPacks, one <Picture n> / <Video n> / <Audio n> counter per kind across all three. "
         "With RefPacks the prompt is compiled by the role compiler (<Character 1> -> <Subject 1>, outfits, "
         "locations) unless prompt_mode says otherwise. Its conditioning already carries the references; "
-        "'latent' is the empty latent for the sampler. The model output is the same model, or a clone that "
+        "'latent' carries the source and mask for video edits, or an empty latent otherwise. The model output is the same model, or a clone that "
         "splits image batches (length 2-4) and, when asked, records sampler timing. Auto: length 1-4 = images, "
         "5+ = video. H3 does not use a negative prompt.")
     RETURN_TYPES = ("MODEL", "CONDITIONING", "LATENT", "STRING", "STRING")
@@ -174,6 +174,9 @@ class NDH3RefEncode:
     def VALIDATE_INPUTS(cls, ref_image_size="match"):
         # Taking ref_image_size here makes ComfyUI skip its own combo check, so prompts saved with the old
         # 'native' value still run (D11.10).
+        # A deferred combo arrives as None during graph validation. Check its resolved value in encode.
+        if ref_image_size is None:
+            return True
         if LEGACY_IMAGE_SIZES.get(ref_image_size, ref_image_size) not in IMAGE_SIZES:
             return f"ref_image_size must be one of {', '.join(IMAGE_SIZES)}."
         return True
@@ -183,6 +186,8 @@ class NDH3RefEncode:
                refpacks=None, audio_vae=None, prompt_mode="Auto", ref_image_size="match", reference_fps=24.0,
                stack_pictures="every 4th", stack_pictures_n=8, voice_description_at_label=False,
                max_total_tokens=0, log_performance=False):
+        if ref_image_size is None or self.VALIDATE_INPUTS(ref_image_size) is not True:
+            raise ValueError("The connected reference size must resolve to match, max or native.")
         started = time.perf_counter()
         from ..refpack.batching import enable_image_batches
         from ..refpack.encode import vae_target
@@ -194,6 +199,8 @@ class NDH3RefEncode:
         if generation_mode not in ("Auto", "Image", "Video"):
             raise ValueError("Generation mode must be Auto, Image or Video.")
         intent = "h3_image" if generation_mode == "Image" or (generation_mode == "Auto" and length <= 4) else "h3_video"
+        if media and media.get("edit") and intent != "h3_video":
+            raise ValueError("Select Video mode to edit a masked clip.")
         if intent == "h3_video" and vae_target(vae) == "h3_image":
             raise ValueError("Video output requires an H3 Video VAE. Connect a video decoder or select Image mode.")
         for group in (refpacks or {}).get("groups", []):
@@ -211,7 +218,11 @@ class NDH3RefEncode:
                 raise ValueError("The H3 Image model cannot generate video. Select Image mode (or Auto with length "
                                  "1-4), or connect an H3 video model.")
             from comfy_extras.nodes_minimax_h3 import _empty_av_latent
-            latent, actual_length = _empty_av_latent(width, height, length)
+            if media and media.get("edit"):
+                from ..media.video_edit import bundle_edit
+                latent, width, height, actual_length = bundle_edit(media, vae, audio_vae, width, height)
+            else:
+                latent, actual_length = _empty_av_latent(width, height, length)
             if refpacks:
                 refpacks = reference_window(refpacks, actual_length, compress_motion)
             batch_size = 1

@@ -26,5 +26,12 @@ export async function loadLibrary(force = false) {
   return libPromise;
 }
 
+// Also refresh consumers without a listing timestamp (prompt and canvas).
+const coverVersions = new Map();
+let coverRevision = 0;
+export function coverReplaced(file, type = "pack") {
+  coverVersions.set(type + ":" + file, Date.now() + "-" + (++coverRevision));
+}
+
 export const previewURL = (file, v = null, type = "pack") =>
-  api.apiURL(`${PREFIX}/refpacks/preview?file=${encodeURIComponent(file)}${type === "scene" ? "&type=scene" : ""}&t=${v ?? (Date.now() >> 14)}`);
+  api.apiURL(`${PREFIX}/refpacks/preview?file=${encodeURIComponent(file)}${type === "scene" ? "&type=scene" : ""}&t=${v ?? (Date.now() >> 14)}${coverVersions.has(type + ":" + file) ? "&cover=" + coverVersions.get(type + ":" + file) : ""}`);

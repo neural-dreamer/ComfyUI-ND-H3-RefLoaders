@@ -16,7 +16,7 @@ import {
   sizeMenu, loadScale, saveScale, descArea, runHidden, ndmrToast as toast, fileStem, cleanName, DESC_LIMIT,
 } from "../refmod/stack_panel.js";
 import { ROLES, ROLES_FOR, DEFAULT_ROLE } from "./rows.js";
-import { loadLibrary, previewURL } from "./lib_data.js";
+import { loadLibrary, previewURL, coverReplaced } from "./lib_data.js";
 
 const CREATE_NAME = "NDH3RefPackCreate";
 const EDIT_NAME = "NDH3RefPackEdit";
@@ -320,6 +320,7 @@ export function openLibrary(panel, opts = {}) {
       try {
         const r = await postApi(`${PREFIX}/refpacks/set_preview`, { body: fd });
         const d = await r.json(); if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+        coverReplaced(p.file, p.type || "pack");
         await load(true); toast("Preview replaced");
       } catch (err) { say(`Couldn't set the preview: ${err.message}`, true); }
     } });

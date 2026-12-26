@@ -36,3 +36,29 @@ class NDH3MediaSplitter:
 
 NODE_CLASS_MAPPINGS = {"NDH3MediaSplitter": NDH3MediaSplitter}
 NODE_DISPLAY_NAME_MAPPINGS = {"NDH3MediaSplitter": "ND H3 Media Splitter"}
+
+
+class NDH3MediaJoin:
+    """Collect individually routed reference slots while preserving their numbers."""
+    CATEGORY = CATEGORY
+    RETURN_TYPES = ("H3_REFS",)
+    RETURN_NAMES = ("media",)
+    FUNCTION = "join"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {}, "optional": {
+            key: (kind,) for key, kind in zip(media_names(), NDH3MediaSplitter.RETURN_TYPES)}}
+
+    def join(self, **slots):
+        def block(name, count):
+            values = [slots.get(f"{name}_{i + 1}") for i in range(count)]
+            while values and values[-1] is None:
+                values.pop()
+            return values
+        return ({"pictures": block("picture", PICTURES), "videos": block("video", VIDEOS),
+                 "video_audios": block("video_audio", VIDEO_AUDIOS), "audios": block("audio", AUDIOS)},)
+
+
+NODE_CLASS_MAPPINGS["NDH3MediaJoin"] = NDH3MediaJoin
+NODE_DISPLAY_NAME_MAPPINGS["NDH3MediaJoin"] = "ND H3 Media Join"

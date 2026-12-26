@@ -1,4 +1,32 @@
 {
+ "NDH3AfterPins": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "pinned",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "source",
+    "widget": false
+   }
+  ]
+ },
+ "NDH3BeforePins": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "latent",
+    "widget": false
+   }
+  ]
+ },
  "NDH3Duration": {
   "dom": [],
   "inputs": [
@@ -7,6 +35,148 @@
     "forceInput": false,
     "name": "seconds",
     "widget": true
+   }
+  ]
+ },
+ "NDH3EditComposite": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "images",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "references",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "blend",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "max_size",
+    "widget": true
+   }
+  ]
+ },
+ "NDH3MediaJoin": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_1",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_2",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_3",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_4",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_5",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_6",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_7",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_8",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "picture_9",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video_1",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video_2",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video_3",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video_audio_1",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video_audio_2",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video_audio_3",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "audio_1",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "audio_2",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "audio_3",
+    "widget": false
    }
   ]
  },
@@ -31,6 +201,101 @@
     "forceInput": false,
     "name": "media",
     "widget": false
+   }
+  ]
+ },
+ "NDH3ObjectMask": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "model",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "clip",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "video",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "text",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "points",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "start",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "end",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "threshold",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "max_objects",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "mode",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "base",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "every_frame",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "subject",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "max_frames",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "pictures",
+    "widget": true
    }
   ]
  },
@@ -957,6 +1222,70 @@
     "control_after_generate": false,
     "forceInput": false,
     "name": "llm_style",
+    "widget": true
+   }
+  ]
+ },
+ "NDH3ReferenceOnly": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "refs",
+    "widget": false
+   }
+  ]
+ },
+ "NDH3VideoEditLatent": {
+  "dom": [],
+  "inputs": [
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "vae",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "images",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "mask",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "grow",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "keep_audio",
+    "widget": true
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "audio_vae",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "audio",
+    "widget": false
+   },
+   {
+    "control_after_generate": false,
+    "forceInput": false,
+    "name": "megapixels",
     "widget": true
    }
   ]

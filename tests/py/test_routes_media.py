@@ -65,7 +65,8 @@ def test_routes_prefixed_and_complete(table):
     for need in ("upload", "extract_audio", "bake", "browse", "mkdir", "capabilities", "presets",
                  "presets/save", "presets/load", "presets/delete", "refmod_uploads/sweep"):
         assert "/nd_h3rl/" + need in paths
-    assert not any("mask" in p or "edit_files" in p for p in paths)
+    assert {p for p in paths if "mask" in p or "edit_files" in p} == {"/nd_h3rl/mask_compose"}
+    assert ("POST", "/nd_h3rl/mask_compose") in table
 
 
 def test_posts_need_the_token(table):

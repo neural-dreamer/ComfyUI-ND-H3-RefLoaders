@@ -157,7 +157,8 @@ def test_reference_map_without_models():
     assert NDH3ReferenceMap.OUTPUT_NODE
     res = node.inspect(media=_media(), mods=_mods(), refpacks=packs, prompt="<Character 1> dances like <Motion 1>.",
                        previews=True, llm_style="detailed")
-    text, data, ctx, compiled, images, audio, refs = res["result"]
+    text, data, ctx, compiled, images, audio, refs, metadata = res["result"]
+    assert "<Picture 3>" in metadata and "<Audio 3>" in metadata
     assert res["ui"]["text"] == [text]
     assert "<Picture 5> = Anna · entry 1 (RefPack)" in text
     assert "<Subject 1>" in compiled and "PROMPT" in text
@@ -186,6 +187,7 @@ def test_encoder_inputs_after_round_two():
     assert NDH3RefEncode.RETURN_NAMES == ("model", "positive", "latent", "reference_map", "reference_json")
     assert NDH3RefEncode.INPUT_TYPES()["optional"]["ref_image_size"][0] == ["match", "max"]
     assert NDH3RefEncode.VALIDATE_INPUTS(ref_image_size="native") is True
+    assert NDH3RefEncode.VALIDATE_INPUTS(ref_image_size=None) is True
     assert NDH3RefEncode.VALIDATE_INPUTS(ref_image_size="max") is True
     assert NDH3RefEncode.VALIDATE_INPUTS(ref_image_size="huge") is not True
     assert LEGACY_IMAGE_SIZES == {"native": "max"}

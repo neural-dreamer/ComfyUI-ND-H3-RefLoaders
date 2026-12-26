@@ -84,6 +84,8 @@ export const MIGRATIONS = { NDH3RefEncode: migrateEncode };
 
 /** Every node of this pack (kept in step with NODE_CLASS_MAPPINGS by tests/py/test_widget_layouts.py). */
 export const OUR_NODES = [
+  "NDH3BeforePins", "NDH3AfterPins", "NDH3ReferenceOnly", "NDH3MediaJoin",
+  "NDH3ObjectMask", "NDH3VideoEditLatent", "NDH3EditComposite",
   "NDH3MediaLoader", "NDH3MediaSplitter", "NDH3RefModStack", "NDH3RefModCreate", "NDH3RefModEdit",
   "NDH3RefModStoreFrames", "NDH3RefModInspect", "NDH3RefPackStack", "NDH3RefPackCreate", "NDH3RefPackEdit",
   "NDH3RefPackSceneSave", "NDH3RefPackSceneLoad", "NDH3RefCollector", "NDH3RefPrompt", "NDH3PromptPackUnpack",

@@ -13,6 +13,9 @@ NODE_DISPLAY_NAME_MAPPINGS = {}
 
 _GROUPS = (
     "ndh3rl.media.loader_node",
+    "ndh3rl.media.object_mask",
+    "ndh3rl.media.video_edit",
+    "ndh3rl.media.pins",
     "ndh3rl.media.splitter_node",
     "ndh3rl.refmod.stack_node",
     "ndh3rl.refmod.create_node",
